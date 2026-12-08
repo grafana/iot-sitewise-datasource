@@ -20,6 +20,7 @@
     "package-lock.json"
   ],
   "words": [
+    "dsconfig",
     "GOPATH",
     "Sitewise",
     "sitewise",
