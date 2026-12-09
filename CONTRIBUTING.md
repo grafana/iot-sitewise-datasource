@@ -66,7 +66,7 @@ If you touched data source settings, run `go generate ./pkg/schema/...` and comm
 
 `pkg/schema/dsconfig.json` is the single source of truth for the data source configuration (`root`, `jsonData`, `secureJsonData`). Provisioning tooling, docs and automation consume it. See the [dsconfig README](https://github.com/grafana/dsconfig/tree/main/dsconfig), [schema.md](https://github.com/grafana/dsconfig/blob/main/dsconfig/schema.md) and [schema.json](https://github.com/grafana/dsconfig/blob/main/dsconfig/schema.json).
 
-The `$schema` tag in `dsconfig.json` must always match the `github.com/grafana/dsconfig/dsconfig` version in `go.mod`. Bump them together.
+The version in the `$schema` URL tag of `dsconfig.json` (`.../tags/dsconfig/vX.Y.Z/...`) must always match the `github.com/grafana/dsconfig/schema` version in `go.mod`, which is the module this repo imports. Bump them together. `go.mod` also lists `github.com/grafana/dsconfig/dsconfig` as an indirect dependency; the dsconfig repo tags both modules at the same version, so keep that one on the same version too (`go get github.com/grafana/dsconfig/dsconfig@vX.Y.Z`).
 
 ### Layout
 
