@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.13/dsconfig/schema.json",
+  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.14/dsconfig/schema.json",
   "schemaVersion": "v1",
   "pluginType": "grafana-iot-sitewise-datasource",
   "pluginName": "AWS IoT SiteWise",
