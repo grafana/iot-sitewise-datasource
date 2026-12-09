@@ -58,7 +58,8 @@
             "endpoint": {
               "description": "Custom service endpoint. Required when the region is `Edge`.",
               "type": "string",
-              "x-dsconfig-depends-on": "aws_sdk_settings.authType != 'grafana_assume_role'"
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType != 'grafana_assume_role' || aws_sdk_settings.defaultRegion == 'Edge'",
+              "x-dsconfig-required-when": "aws_sdk_settings.defaultRegion == 'Edge'"
             },
             "externalId": {
               "description": "If you are assuming a role in another account, that has been created with an external ID, specify the external ID here.",

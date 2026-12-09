@@ -10,14 +10,22 @@
       "patch": {
         "aws_sdk_settings.defaultRegion": {
           "description": "AWS region, such as `us-west-2`. The value `Edge` switches to Edge mode, which needs an endpoint and a certificate."
-        },
-        "aws_sdk_settings.endpoint": {
-          "description": "Custom service endpoint. Required when the region is `Edge`."
         }
       }
     }
   ],
   "fields": [
+    {
+      "id": "aws_sdk_settings.endpoint",
+      "key": "endpoint",
+      "label": "Endpoint",
+      "description": "Custom service endpoint. Required when the region is `Edge`.",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "aws_sdk_settings.authType != 'grafana_assume_role' || aws_sdk_settings.defaultRegion == 'Edge'",
+      "requiredWhen": "aws_sdk_settings.defaultRegion == 'Edge'",
+      "ui": { "component": "input", "placeholder": "https://{service}.{region}.amazonaws.com" }
+    },
     {
       "id": "jsonData.region",
       "key": "region",
