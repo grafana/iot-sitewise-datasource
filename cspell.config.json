@@ -117,6 +117,9 @@
     "GATB",
     "timeend",
     "jsonencode",
-    "smol"
+    "smol",
+    "caccess",
+    "csecret",
+    "cpassword"
   ]
 }
