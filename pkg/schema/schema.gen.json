@@ -1,0 +1,218 @@
+{
+  "targetApiVersion": "v0alpha1",
+  "settings": {
+    "spec": {
+      "type": "object",
+      "properties": {
+        "jsonData": {
+          "type": "object",
+          "properties": {
+            "assumeRoleARN": {
+              "description": "Backend-only. Casing of the SDK struct tag; the editor writes `assumeRoleArn`.",
+              "type": "string"
+            },
+            "assumeRoleArn": {
+              "description": "Optional. Specifying the ARN of a role will ensure that the selected authentication provider is used to assume the role rather than the credentials directly.",
+              "type": "string",
+              "pattern": "^(arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+)?$"
+            },
+            "authType": {
+              "description": "Specify which AWS credentials chain to use.",
+              "type": "string",
+              "default": "default",
+              "enum": [
+                "default",
+                "keys",
+                "credentials",
+                "ec2_iam_role",
+                "grafana_assume_role",
+                "arn"
+              ]
+            },
+            "defaultRegion": {
+              "description": "AWS region, such as `us-west-2`. The value `Edge` switches to Edge mode, which needs an endpoint and a certificate.",
+              "type": "string"
+            },
+            "edgeAuthMode": {
+              "description": "How the Edge gateway authenticates requests. `default` reuses the AWS authentication provider.",
+              "type": "string",
+              "default": "default",
+              "enum": [
+                "default",
+                "linux",
+                "ldap"
+              ],
+              "x-dsconfig-depends-on": "aws_sdk_settings.defaultRegion == 'Edge'"
+            },
+            "edgeAuthUser": {
+              "description": "Username for the local authentication proxy.",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.defaultRegion == 'Edge' \u0026\u0026 jsonData.edgeAuthMode != 'default'",
+              "x-dsconfig-required-when": "aws_sdk_settings.defaultRegion == 'Edge' \u0026\u0026 jsonData.edgeAuthMode != 'default'"
+            },
+            "enableSecureSocksProxy": {
+              "description": "Route connections through the Grafana secure socks proxy (PDC).",
+              "type": "boolean",
+              "default": false
+            },
+            "endpoint": {
+              "description": "Custom service endpoint. Required when the region is `Edge`.",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType != 'grafana_assume_role' || aws_sdk_settings.defaultRegion == 'Edge'",
+              "x-dsconfig-required-when": "aws_sdk_settings.defaultRegion == 'Edge'"
+            },
+            "externalId": {
+              "description": "If you are assuming a role in another account, that has been created with an external ID, specify the external ID here.",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType != 'grafana_assume_role'"
+            },
+            "grafanaExternalId": {
+              "description": "Per-datasource external ID used for Grafana Assume Role. Only takes effect when \"Use per-datasource external ID\" is enabled; otherwise the stack-wide external ID is used.",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType == 'grafana_assume_role' \u0026\u0026 aws_sdk_settings.usePerDatasourceExternalId == true"
+            },
+            "profile": {
+              "description": "Credentials profile name, as specified in ~/.aws/credentials, leave blank for default.",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType == 'credentials'"
+            },
+            "proxyType": {
+              "description": "Specify the type of proxy to use. This should not be set if Secure Socks Proxy is enabled.",
+              "type": "string",
+              "default": "env",
+              "enum": [
+                "none",
+                "env",
+                "url"
+              ]
+            },
+            "proxyUrl": {
+              "description": "Proxy URL. Don't set the username or password here",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.proxyType == 'url'",
+              "x-dsconfig-required-when": "aws_sdk_settings.proxyType == 'url'"
+            },
+            "proxyUsername": {
+              "description": "Optional: Proxy Username. This functionality should only be used with legacy web sites. RFC 2396 warns that interpreting Userinfo this way \"is NOT RECOMMENDED, because the passing of authentication information in clear text (such as URI) has proven to be a security risk in almost every case where it has been used.\"",
+              "type": "string",
+              "x-dsconfig-depends-on": "aws_sdk_settings.proxyType == 'url'"
+            },
+            "region": {
+              "description": "Backend-only. Falls back to defaultRegion when empty.",
+              "type": "string"
+            },
+            "usePerDatasourceExternalId": {
+              "description": "Grafana Assume Role only. When enabled, this datasource uses its own external ID (below) instead of the stack-wide external ID.",
+              "type": "boolean",
+              "default": false,
+              "x-dsconfig-depends-on": "aws_sdk_settings.authType == 'grafana_assume_role'"
+            }
+          }
+        }
+      }
+    },
+    "secureValues": [
+      {
+        "key": "accessKey"
+      },
+      {
+        "key": "secretKey"
+      },
+      {
+        "key": "sessionToken"
+      },
+      {
+        "key": "proxyPassword",
+        "description": "Optional: Proxy Password. This functionality should only be used with legacy web sites. RFC 2396 warns that interpreting Userinfo this way \"is NOT RECOMMENDED, because the passing of authentication information in clear text (such as URI) has proven to be a security risk in almost every case where it has been used.\""
+      },
+      {
+        "key": "edgeAuthPass",
+        "description": "Password for the local authentication proxy."
+      },
+      {
+        "key": "cert",
+        "description": "PEM certificate for the Edge gateway."
+      }
+    ]
+  },
+  "settingsExamples": {
+    "examples": {
+      "edge": {
+        "summary": "Edge gateway (standard authentication)",
+        "description": "Edge mode (defaultRegion `Edge`) requires an endpoint and the gateway's PEM certificate. The Standard mode reuses the AWS authentication provider.",
+        "value": {
+          "metadata": {
+            "name": "my-datasource"
+          },
+          "secure": {
+            "accessKey": {
+              "create": "\u003caccess-key-id\u003e"
+            },
+            "cert": {
+              "create": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----\n"
+            },
+            "secretKey": {
+              "create": "\u003csecret-access-key\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "authType": "keys",
+              "defaultRegion": "Edge",
+              "edgeAuthMode": "default",
+              "endpoint": "https://my-edge-gateway.example.com"
+            }
+          }
+        }
+      },
+      "edge-ldap": {
+        "summary": "Edge gateway (LDAP authentication)",
+        "description": "Edge mode authenticating against the gateway's proxy. Set edgeAuthMode to `linux` for Linux-based authentication instead of `ldap`.",
+        "value": {
+          "metadata": {
+            "name": "my-datasource"
+          },
+          "secure": {
+            "cert": {
+              "create": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----\n"
+            },
+            "edgeAuthPass": {
+              "create": "\u003cpassword\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "defaultRegion": "Edge",
+              "edgeAuthMode": "ldap",
+              "edgeAuthUser": "my-user",
+              "endpoint": "https://my-edge-gateway.example.com"
+            }
+          }
+        }
+      },
+      "keys": {
+        "summary": "AWS access and secret key",
+        "description": "Standard AWS authentication with an access key pair against a public AWS region.",
+        "value": {
+          "metadata": {
+            "name": "my-datasource"
+          },
+          "secure": {
+            "accessKey": {
+              "create": "\u003caccess-key-id\u003e"
+            },
+            "secretKey": {
+              "create": "\u003csecret-access-key\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "authType": "keys",
+              "defaultRegion": "us-east-1"
+            }
+          }
+        }
+      }
+    }
+  }
+}

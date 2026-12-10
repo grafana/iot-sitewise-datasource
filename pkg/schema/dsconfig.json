@@ -1,0 +1,174 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.14/dsconfig/schema.json",
+  "schemaVersion": "v1",
+  "pluginType": "grafana-iot-sitewise-datasource",
+  "pluginName": "AWS IoT SiteWise",
+  "docURL": "https://grafana.com/grafana/plugins/grafana-iot-sitewise-datasource/",
+  "baseFields": [
+    {
+      "from": "aws_sdk_settings",
+      "patch": {
+        "aws_sdk_settings.defaultRegion": {
+          "description": "AWS region, such as `us-west-2`. The value `Edge` switches to Edge mode, which needs an endpoint and a certificate."
+        }
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "aws_sdk_settings.endpoint",
+      "key": "endpoint",
+      "label": "Endpoint",
+      "description": "Custom service endpoint. Required when the region is `Edge`.",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "aws_sdk_settings.authType != 'grafana_assume_role' || aws_sdk_settings.defaultRegion == 'Edge'",
+      "requiredWhen": "aws_sdk_settings.defaultRegion == 'Edge'",
+      "ui": { "component": "input", "placeholder": "https://{service}.{region}.amazonaws.com" }
+    },
+    {
+      "id": "jsonData.region",
+      "key": "region",
+      "label": "Region",
+      "description": "Backend-only. Falls back to defaultRegion when empty.",
+      "valueType": "string",
+      "target": "jsonData",
+      "tags": ["backend-only"]
+    },
+    {
+      "id": "jsonData.assumeRoleARN_legacy",
+      "key": "assumeRoleARN",
+      "label": "Assume Role ARN (legacy casing)",
+      "description": "Backend-only. Casing of the SDK struct tag; the editor writes `assumeRoleArn`.",
+      "valueType": "string",
+      "target": "jsonData",
+      "tags": ["backend-only"]
+    },
+    {
+      "id": "jsonData.edgeAuthMode",
+      "key": "edgeAuthMode",
+      "label": "Authentication Mode",
+      "description": "How the Edge gateway authenticates requests. `default` reuses the AWS authentication provider.",
+      "valueType": "string",
+      "target": "jsonData",
+      "defaultValue": "default",
+      "dependsOn": "aws_sdk_settings.defaultRegion == 'Edge'",
+      "validations": [{ "type": "allowedValues", "values": ["default", "linux", "ldap"] }],
+      "ui": {
+        "component": "select",
+        "options": [
+          { "label": "Standard", "value": "default", "description": "Use the authentication provider configured above" },
+          { "label": "Linux", "value": "linux", "description": "Linux-based authentication" },
+          { "label": "LDAP", "value": "ldap", "description": "LDAP-based authentication" }
+        ]
+      }
+    },
+    {
+      "id": "jsonData.edgeAuthUser",
+      "key": "edgeAuthUser",
+      "label": "Username",
+      "description": "Username for the local authentication proxy.",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "aws_sdk_settings.defaultRegion == 'Edge' && jsonData.edgeAuthMode != 'default'",
+      "requiredWhen": "aws_sdk_settings.defaultRegion == 'Edge' && jsonData.edgeAuthMode != 'default'",
+      "ui": { "component": "input" }
+    },
+    {
+      "id": "secureJsonData.edgeAuthPass",
+      "key": "edgeAuthPass",
+      "label": "Password",
+      "description": "Password for the local authentication proxy.",
+      "valueType": "string",
+      "target": "secureJsonData",
+      "dependsOn": "aws_sdk_settings.defaultRegion == 'Edge' && jsonData.edgeAuthMode != 'default'",
+      "requiredWhen": "aws_sdk_settings.defaultRegion == 'Edge' && jsonData.edgeAuthMode != 'default'",
+      "ui": { "component": "input" }
+    },
+    {
+      "id": "secureJsonData.cert",
+      "key": "cert",
+      "label": "SSL Certificate",
+      "description": "PEM certificate for the Edge gateway.",
+      "valueType": "string",
+      "target": "secureJsonData",
+      "dependsOn": "aws_sdk_settings.defaultRegion == 'Edge'",
+      "requiredWhen": "aws_sdk_settings.defaultRegion == 'Edge'",
+      "ui": { "component": "textarea", "placeholder": "Begins with -----BEGIN CERTIFICATE------" }
+    },
+    {
+      "id": "jsonData.enableSecureSocksProxy",
+      "key": "enableSecureSocksProxy",
+      "label": "Secure Socks Proxy",
+      "description": "Route connections through the Grafana secure socks proxy (PDC).",
+      "valueType": "boolean",
+      "target": "jsonData",
+      "defaultValue": false,
+      "ui": { "component": "switch" }
+    }
+  ],
+  "groups": [
+    {
+      "id": "authentication",
+      "title": "Authentication",
+      "order": 1,
+      "fieldRefs": [
+        "aws_sdk_settings.authType",
+        "aws_sdk_settings.profile",
+        "aws_sdk_settings.accessKey",
+        "aws_sdk_settings.secretKey",
+        "aws_sdk_settings.sessionToken",
+        "aws_sdk_settings.assumeRoleArn",
+        "jsonData.assumeRoleARN_legacy",
+        "aws_sdk_settings.externalId",
+        "aws_sdk_settings.usePerDatasourceExternalId",
+        "aws_sdk_settings.grafanaExternalId"
+      ]
+    },
+    {
+      "id": "connection",
+      "title": "Connection Details",
+      "order": 2,
+      "fieldRefs": [
+        "aws_sdk_settings.endpoint",
+        "aws_sdk_settings.defaultRegion",
+        "jsonData.region",
+        "aws_sdk_settings.proxyType",
+        "aws_sdk_settings.proxyUrl",
+        "aws_sdk_settings.proxyUsername",
+        "aws_sdk_settings.proxyPassword",
+        "jsonData.enableSecureSocksProxy"
+      ]
+    },
+    {
+      "id": "edge-settings",
+      "title": "Edge settings",
+      "order": 3,
+      "optional": true,
+      "fieldRefs": [
+        "jsonData.edgeAuthMode",
+        "jsonData.edgeAuthUser",
+        "secureJsonData.edgeAuthPass",
+        "secureJsonData.cert"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "pair",
+      "fields": ["jsonData.edgeAuthUser", "secureJsonData.edgeAuthPass"],
+      "description": "Supplied together when edgeAuthMode is not 'default'."
+    },
+    {
+      "type": "group",
+      "fields": ["aws_sdk_settings.defaultRegion", "aws_sdk_settings.endpoint", "secureJsonData.cert", "jsonData.edgeAuthMode"],
+      "description": "Setting defaultRegion to 'Edge' requires an endpoint and certificate, and enables edgeAuthMode."
+    }
+  ],
+  "instructions": [
+    {
+      "msg": "Set jsonData.authType to 'default' (AWS SDK default chain), 'keys' (accessKey and secretKey), 'credentials' (optional profile), 'ec2_iam_role' or 'grafana_assume_role'. The legacy value 'arn' is treated as 'default'. For an Edge gateway set defaultRegion to 'Edge' and use edgeAuthMode: 'default' reuses the AWS auth above, 'linux' and 'ldap' need edgeAuthUser and edgeAuthPass.",
+      "tags": ["llm", "auth"]
+    }
+  ]
+}

@@ -57,7 +57,37 @@ mage buildAll
 
 ```BASH
 mage test
+go test ./pkg/schema/...
 ```
+
+If you touched data source settings, run `go generate ./pkg/schema/...` and commit the regenerated `.gen.json` artifacts.
+
+## Data Source Configuration Schema
+
+`pkg/schema/dsconfig.json` is the single source of truth for the data source configuration (`root`, `jsonData`, `secureJsonData`). Provisioning tooling, docs and automation consume it. See the [dsconfig README](https://github.com/grafana/dsconfig/tree/main/dsconfig), [schema.md](https://github.com/grafana/dsconfig/blob/main/dsconfig/schema.md) and [schema.json](https://github.com/grafana/dsconfig/blob/main/dsconfig/schema.json).
+
+The version in the `$schema` URL tag of `dsconfig.json` (`.../tags/dsconfig/vX.Y.Z/...`) must always match the `github.com/grafana/dsconfig/schema` version in `go.mod`, which is the module this repo imports. Bump them together. `go.mod` also lists `github.com/grafana/dsconfig/dsconfig` as an indirect dependency; the dsconfig repo tags both modules at the same version, so keep that one on the same version too (`go get github.com/grafana/dsconfig/dsconfig@vX.Y.Z`).
+
+### Layout
+
+| File | Purpose |
+| --- | --- |
+| `pkg/schema/dsconfig.json` | The schema. Edit this. |
+| `pkg/schema/dsconfig_test.go` | Conformance wiring and `SecureKeys`. |
+| `pkg/schema/*.gen.json` | Generated. Never hand-edit. The build copies them into `dist/schema/`. |
+
+### Adding a new settings option
+
+1. Declare the field in `dsconfig.json` under `fields` and add its id to `groups[].fieldRefs`. Ids follow `<target>.<key>`.
+2. Add a Go struct field whose json tag equals the schema `key`. Parity is enforced both ways. Secrets have no struct field: add the key to `SecureKeys` in `dsconfig_test.go`.
+3. Run `go generate ./pkg/schema/...` and commit the regenerated files.
+4. Run `go test ./pkg/schema/...`.
+
+### When the conformance suite fails
+
+- `SchemaArtifactInSync`: run `go generate ./pkg/schema/...`.
+- `JSONDataMatchesStruct` / `JSONDataTypesMatchStruct`: make the schema `jsonData` keys and types match the struct json tags, or add the key to the test model in `dsconfig_test.go`.
+- `SecureValuesMatchLoadSettings`: make `SecureKeys` match the keys `Load` reads from `DecryptedSecureJSONData`.
 
 ### Local Grafana development setup
 

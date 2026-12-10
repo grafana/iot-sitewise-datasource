@@ -20,6 +20,7 @@
     "package-lock.json"
   ],
   "words": [
+    "dsconfig",
     "GOPATH",
     "Sitewise",
     "sitewise",
@@ -116,6 +117,9 @@
     "GATB",
     "timeend",
     "jsonencode",
-    "smol"
+    "smol",
+    "caccess",
+    "csecret",
+    "cpassword"
   ]
 }
